@@ -1,0 +1,14 @@
+## Interface: 30300
+## Title: Global Friedlist Epoch
+## Notes: Replaces the default friend list with a cross-faction addon-backed list.
+## Author: Fragglechen
+## Version: 1.0.0
+## SavedVariables: GlobalFriedlistEpochDB
+
+Locales.lua
+Utils.lua
+Config.lua
+Core.lua
+Presence.lua
+Who.lua
+GlobalFriedlist-epoch.lua
