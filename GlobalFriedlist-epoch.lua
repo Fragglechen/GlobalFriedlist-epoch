@@ -3305,10 +3305,12 @@ end
 
 local function openFriendContextMenu(button)
   ensureContextMenu()
+  forceFriendsMainTabSelection()
   contextMenuFriendKey = button.friendKey
   selectedKey = button.friendKey
   refreshList()
   ToggleDropDownMenu(1, nil, contextMenu, "cursor", 0, 0)
+  addon.forceSocialRefreshTicks = math.max(addon.forceSocialRefreshTicks or 0, 2)
 end
 
 local function handleFriendButtonClick(button, mouseButton)
@@ -3319,6 +3321,8 @@ local function handleFriendButtonClick(button, mouseButton)
   if not button.friendKey then
     return
   end
+
+  forceFriendsMainTabSelection()
 
   if mouseButton == "RightButton" then
     openFriendContextMenu(button)
