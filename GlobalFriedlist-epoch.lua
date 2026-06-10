@@ -30,7 +30,6 @@ local selectedIgnoreName
 local selectedSubTab = 1
 local originalScripts = {}
 local originalLayouts = {}
-local skinWithPfUI
 local ensureListContainer
 local ensureIgnoreListContainer
 local ensureCustomFooters
@@ -257,36 +256,6 @@ end
 
 local function currentModeText()
   return isAddonEnabled() and addon.Text.MODE_ADDON or addon.Text.MODE_BLIZZARD
-end
-
-local function isPfUIActive()
-  return type(IsAddOnLoaded) == "function"
-    and IsAddOnLoaded("pfUI")
-    and pfUI
-    and pfUI.api
-end
-
-local function skinCustomActionButton(button)
-  if not button then
-    return
-  end
-
-  if isPfUIActive() and pfUI.api and pfUI.api.CreateBackdrop then
-    local regions = { button:GetRegions() }
-    for _, region in ipairs(regions) do
-      if region and type(region.GetObjectType) == "function" and region:GetObjectType() == "Texture" then
-        region:SetAlpha(0)
-      end
-    end
-
-    pfUI.api.CreateBackdrop(button, nil, true)
-    button:SetNormalTexture("")
-    button:SetPushedTexture("")
-    button:SetDisabledTexture("")
-    button:SetHighlightTexture("")
-  else
-    skinWithPfUI(button)
-  end
 end
 
 local function setOriginalButtonRegionsHidden(button, hidden)
@@ -818,11 +787,6 @@ function addon:EnsureDungeonIgnoreTab()
       local tab = CreateFrame("Button", "GlobalFriedlistEpochSubTab" .. index, FriendsFrame)
       tab:SetHeight(18)
       tab:SetWidth(index == 3 and 118 or 82)
-      if isPfUIActive() and pfUI.api and pfUI.api.SkinTab then
-        pfUI.api.SkinTab(tab, true)
-      else
-        skinCustomActionButton(tab)
-      end
       tab:SetHeight(18)
       tab:SetWidth(index == 3 and 118 or 82)
       tab.text = tab:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
@@ -1446,7 +1410,6 @@ local function applyAddonButtonLayout()
   for _, button in ipairs(buttons) do
     if button then
       storeLayout(button)
-      skinWithPfUI(button)
       button:SetWidth(152)
       button:SetHeight(26)
     end
@@ -1492,7 +1455,6 @@ local function applyIgnoreButtonLayout()
   for _, button in ipairs(ignoreButtons) do
     if button then
       storeLayout(button)
-      skinWithPfUI(button)
       button:SetWidth(152)
       button:SetHeight(26)
     end
@@ -2727,7 +2689,6 @@ function addon:OpenDungeonIgnoreDialog(name, note)
     frame.save:SetHeight(24)
     frame.save:SetPoint("BOTTOMLEFT", 20, 18)
     frame.save:SetText(addon.Text.SAVE)
-    skinCustomActionButton(frame.save)
 
     frame.cancel = CreateFrame("Button", nil, frame, "UIPanelButtonTemplate")
     frame.cancel:SetWidth(150)
@@ -2735,7 +2696,6 @@ function addon:OpenDungeonIgnoreDialog(name, note)
     frame.cancel:SetPoint("BOTTOMRIGHT", -20, 18)
     frame.cancel:SetText(addon:T("CANCEL"))
     frame.cancel:SetScript("OnClick", function() addon:CloseDungeonIgnoreDialog() end)
-    skinCustomActionButton(frame.cancel)
 
     self.dungeonIgnoreDialog = frame
   end
@@ -2881,7 +2841,6 @@ local function openDialog(friend)
       dialog.save:SetHeight(24)
       dialog.save:SetPoint("BOTTOMLEFT", 20, 18)
       dialog.save:SetText(addon.Text.SAVE)
-      skinCustomActionButton(dialog.save)
 
       dialog.cancel = CreateFrame("Button", nil, dialog, "UIPanelButtonTemplate")
       dialog.cancel:SetWidth(150)
@@ -2889,7 +2848,6 @@ local function openDialog(friend)
       dialog.cancel:SetPoint("BOTTOMRIGHT", -20, 18)
       dialog.cancel:SetText(addon:T("CANCEL"))
     dialog.cancel:SetScript("OnClick", closeDialog)
-    skinCustomActionButton(dialog.cancel)
   end
 
   dialog.friendKey = friend and friend.key or nil
@@ -3056,7 +3014,6 @@ ensureCustomFooters = function()
     addonFooter.add:SetPoint("TOPLEFT", addonFooter, "TOPLEFT", 0, 0)
     addonFooter.add:SetText(addon:T("ADD_FRIEND"))
     addonFooter.add:SetScript("OnClick", function() openDialog() end)
-    skinCustomActionButton(addonFooter.add)
 
     addonFooter.send = CreateFrame("Button", nil, addonFooter, "UIPanelButtonTemplate")
     addonFooter.send:SetWidth(146)
@@ -3064,7 +3021,6 @@ ensureCustomFooters = function()
     addonFooter.send:SetPoint("LEFT", addonFooter.add, "RIGHT", 8, 0)
     addonFooter.send:SetText(addon:T("SEND_MESSAGE"))
     addonFooter.send:SetScript("OnClick", whisperSelectedFriend)
-    skinCustomActionButton(addonFooter.send)
 
     addonFooter.remove = CreateFrame("Button", nil, addonFooter, "UIPanelButtonTemplate")
     addonFooter.remove:SetWidth(146)
@@ -3072,7 +3028,6 @@ ensureCustomFooters = function()
     addonFooter.remove:SetPoint("TOPLEFT", addonFooter.add, "BOTTOMLEFT", 0, -6)
     addonFooter.remove:SetText(addon:T("REMOVE_FRIEND"))
     addonFooter.remove:SetScript("OnClick", removeSelectedFriend)
-    skinCustomActionButton(addonFooter.remove)
 
     addonFooter.invite = CreateFrame("Button", nil, addonFooter, "UIPanelButtonTemplate")
     addonFooter.invite:SetWidth(146)
@@ -3080,7 +3035,6 @@ ensureCustomFooters = function()
     addonFooter.invite:SetPoint("LEFT", addonFooter.remove, "RIGHT", 8, 0)
     addonFooter.invite:SetText(addon:T("PARTY_INVITE"))
     addonFooter.invite:SetScript("OnClick", inviteSelectedFriend)
-    skinCustomActionButton(addonFooter.invite)
   end
 
   if not ignoreFooter then
@@ -3114,7 +3068,6 @@ ensureCustomFooters = function()
         StaticPopup_Show("ADD_IGNORE")
       end
     end)
-    skinCustomActionButton(ignoreFooter.add)
 
     ignoreFooter.remove = CreateFrame("Button", nil, ignoreFooter, "UIPanelButtonTemplate")
     ignoreFooter.remove:SetWidth(146)
@@ -3122,7 +3075,6 @@ ensureCustomFooters = function()
     ignoreFooter.remove:SetPoint("LEFT", ignoreFooter.add, "RIGHT", 8, 0)
     ignoreFooter.remove:SetText(addon:T("REMOVE_PLAYER"))
     ignoreFooter.remove:SetScript("OnClick", removeSelectedIgnore)
-    skinCustomActionButton(ignoreFooter.remove)
   end
 
   if not addon.dungeonIgnoreFooter then
@@ -3139,7 +3091,6 @@ ensureCustomFooters = function()
     addon.dungeonIgnoreFooter.add:SetPoint("TOPLEFT", addon.dungeonIgnoreFooter, "TOPLEFT", 0, 0)
     addon.dungeonIgnoreFooter.add:SetText(addon:T("ADD_PLAYER"))
     addon.dungeonIgnoreFooter.add:SetScript("OnClick", function() addon:OpenDungeonIgnoreDialog() end)
-    skinCustomActionButton(addon.dungeonIgnoreFooter.add)
 
     addon.dungeonIgnoreFooter.remove = CreateFrame("Button", nil, addon.dungeonIgnoreFooter, "UIPanelButtonTemplate")
     addon.dungeonIgnoreFooter.remove:SetWidth(146)
@@ -3147,7 +3098,6 @@ ensureCustomFooters = function()
     addon.dungeonIgnoreFooter.remove:SetPoint("LEFT", addon.dungeonIgnoreFooter.add, "RIGHT", 8, 0)
     addon.dungeonIgnoreFooter.remove:SetText(addon:T("REMOVE_PLAYER"))
     addon.dungeonIgnoreFooter.remove:SetScript("OnClick", function() addon:RemoveSelectedDungeonIgnore() end)
-    skinCustomActionButton(addon.dungeonIgnoreFooter.remove)
   end
 end
 
@@ -3620,14 +3570,6 @@ local function setupGflWhoHooks()
   end
 end
 
-function skinWithPfUI(button)
-  if not button or not isPfUIActive() or not SkinButton then
-    return
-  end
-
-  SkinButton(button)
-end
-
 local function hookFriendButtons()
   local index = 1
   while true do
@@ -3937,14 +3879,12 @@ local function showGflWhoOptInDialog(checkbox)
     whoOptInDialog.accept:SetHeight(24)
     whoOptInDialog.accept:SetPoint("BOTTOMLEFT", 70, 18)
     whoOptInDialog.accept:SetText(ACCEPT or addon:T("SAVE"))
-    skinWithPfUI(whoOptInDialog.accept)
 
     whoOptInDialog.decline = CreateFrame("Button", nil, whoOptInDialog, "UIPanelButtonTemplate")
     whoOptInDialog.decline:SetWidth(120)
     whoOptInDialog.decline:SetHeight(24)
     whoOptInDialog.decline:SetPoint("BOTTOMRIGHT", -70, 18)
     whoOptInDialog.decline:SetText(DECLINE or addon:T("CANCEL"))
-    skinWithPfUI(whoOptInDialog.decline)
   end
 
   whoOptInDialog.accept:SetScript("OnClick", function()
@@ -4020,7 +3960,6 @@ local function createOptionsPanel()
     applyMode()
     DEFAULT_CHAT_FRAME:AddMessage("|cff33ffccGlobal Friedlist|r " .. string.format(addon:T("IMPORT_RESULT"), imported, totalSeen, #DB.friends))
   end)
-  skinWithPfUI(importButton)
 
   local presenceTitle = optionsPanel:CreateFontString(nil, "ARTWORK", "GameFontNormal")
   presenceTitle:SetPoint("TOPLEFT", importButton, "BOTTOMLEFT", 0, -18)
